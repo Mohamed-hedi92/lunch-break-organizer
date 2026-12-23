@@ -5,6 +5,8 @@ import { defineConfig } from "vite"
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative paths, so the build also works under /lunch-break-organizer/ on GitHub Pages.
+  base: "./",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

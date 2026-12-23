@@ -75,7 +75,7 @@ describe("office data", () => {
 })
 
 describe("wednesday lunch", () => {
-  it("gives Lena a valid match for today", () => {
+  it("gives Lena a valid match", () => {
     const lena = byId("lena")
     const plan = planDay(lena, people, places, WEDNESDAY)
     assert.equal(plan.kind, "ready")

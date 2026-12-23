@@ -3,12 +3,13 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { ScrollArea } from "@/components/ui/scroll-area.tsx"
 import { presenceOf } from "@/domain/match.ts"
 import { formatClock, formatSpan, workDaysLabel } from "@/domain/time.ts"
-import type { DayPlan, Person, Place, Presence, Weekday } from "@/domain/types.ts"
+import type { OfficeDay } from "@/domain/time.ts"
+import type { DayPlan, Person, Place, Presence } from "@/domain/types.ts"
 
 const PRESENCE_LABEL: Record<Presence, string> = {
   "in-office": "In office",
   remote: "Remote",
-  off: "Off today",
+  off: "Off",
   blocked: "No break",
 }
 
@@ -27,18 +28,17 @@ const KIND_LABEL: Record<Place["kind"], string> = {
 type DayPlanViewProps = {
   person: Person
   plan: DayPlan
-  weekday: Weekday
-  weekdayLabel: string
+  day: OfficeDay
 }
 
-export function DayPlanView({ person, plan, weekday, weekdayLabel }: DayPlanViewProps) {
-  const presence = presenceOf(person, weekday)
-  const headline = headlineFor(person, plan)
+export function DayPlanView({ person, plan, day }: DayPlanViewProps) {
+  const presence = presenceOf(person, day.weekday)
+  const headline = headlineFor(person, plan, day.when)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="shrink-0 border-b px-4 py-4 sm:px-6">
-        <p className="text-xs tracking-wide text-muted-foreground uppercase">{weekdayLabel}</p>
+        <p className="text-xs tracking-wide text-muted-foreground uppercase">{day.label}</p>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <h2 className="text-2xl font-medium tracking-tight">{person.name}</h2>
           <Badge variant={presence === "in-office" ? "default" : "outline"}>
@@ -62,7 +62,7 @@ export function DayPlanView({ person, plan, weekday, weekdayLabel }: DayPlanView
             label="Remote"
             value={person.remoteDays.length === 0 ? "Never" : workDaysLabel(person.remoteDays)}
           />
-          <Fact label="Today" value={windowLabel(plan)} />
+          <Fact label="Free for lunch" value={windowLabel(plan)} />
         </dl>
       </div>
       <ScrollArea className="min-h-0 flex-1">
@@ -146,9 +146,9 @@ function windowLabel(plan: DayPlan): string {
     .join(", ")
 }
 
-function headlineFor(person: Person, plan: DayPlan): string {
+function headlineFor(person: Person, plan: DayPlan, when: string): string {
   if (plan.kind === "off") {
-    return `${person.name.split(" ")[0]} is out of the office today. ${plan.message}`
+    return `${person.name.split(" ")[0]} is out of the office ${when}. ${plan.message}`
   }
   if (plan.kind === "remote") {
     return plan.message
@@ -157,8 +157,8 @@ function headlineFor(person: Person, plan: DayPlan): string {
     return plan.message
   }
   if (plan.matches.length === 0) {
-    return plan.emptyMessage ?? "No lunch match today."
+    return plan.emptyMessage ?? `No lunch match ${when}.`
   }
   const count = plan.matches.length
-  return `${count} ${count === 1 ? "person" : "people"} you can eat with today. Best suggestion first.`
+  return `${count} ${count === 1 ? "person" : "people"} you can eat with ${when}. Best suggestion first.`
 }
