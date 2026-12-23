@@ -240,7 +240,7 @@ export function planDay(
   if (person.remoteDays.includes(weekday)) {
     return {
       kind: "remote",
-      message: "You are remote today. Remote days stay off the shared lunch list.",
+      message: "You work remotely that day. Remote days stay off the shared lunch list.",
     }
   }
 

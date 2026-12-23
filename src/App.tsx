@@ -1,25 +1,31 @@
 import { useMemo, useState } from "react"
 
 import { DayPlanView } from "@/components/day-plan.tsx"
+import { DayPicker } from "@/components/day-picker.tsx"
 import { PersonList } from "@/components/person-list.tsx"
 import { planDay } from "@/domain/match.ts"
 import { people, places } from "@/domain/office.ts"
-import { berlinToday } from "@/domain/time.ts"
+import { berlinWorkWeek } from "@/domain/time.ts"
+import type { Weekday } from "@/domain/types.ts"
 
 export function App() {
-  const today = useMemo(() => berlinToday(), [])
+  const week = useMemo(() => berlinWorkWeek(), [])
+  const [weekday, setWeekday] = useState<Weekday>(
+    () => week.find((day) => day.isToday)?.weekday ?? 1
+  )
   const [selectedId, setSelectedId] = useState("lena")
   const [query, setQuery] = useState("")
+  const day = week.find((candidate) => candidate.weekday === weekday)
   const selected = people.find((person) => person.id === selectedId) ?? people[0]
   const plan = useMemo(() => {
     if (!selected) {
       return null
     }
-    return planDay(selected, people, places, today.weekday)
-  }, [selected, today.weekday])
+    return planDay(selected, people, places, weekday)
+  }, [selected, weekday])
 
   return (
-    <div className="flex h-svh flex-col bg-background">
+    <div className="flex min-h-svh flex-col bg-background lg:h-svh">
       <header className="shrink-0 border-b px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
@@ -28,30 +34,29 @@ export function App() {
             </p>
             <h1 className="text-lg font-medium tracking-tight">Mittag</h1>
           </div>
-          <p className="text-sm text-muted-foreground">{today.label} · Berlin</p>
+          <DayPicker days={week} selected={weekday} onSelect={setWeekday} />
         </div>
         <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-          Pick yourself. Allergies, meetings, remote days, budget, and opening hours decide the
+          Pick yourself and a day. Allergies, meetings, remote days, budget, and opening hours decide the
           match. Diet only changes the ranking.
         </p>
       </header>
-      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,42svh)_minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-1">
-        <aside className="h-full min-h-0 overflow-hidden border-b lg:border-r lg:border-b-0">
+      <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-1">
+        <aside className="h-[42svh] min-h-0 overflow-hidden border-b lg:h-full lg:border-r lg:border-b-0">
           <PersonList
-            weekday={today.weekday}
+            weekday={weekday}
             selectedId={selectedId}
             query={query}
             onQueryChange={setQuery}
             onSelect={setSelectedId}
           />
         </aside>
-        <main className="h-full min-h-0 overflow-hidden">
-          {selected && plan ? (
+        <main className="min-h-0 lg:h-full lg:overflow-hidden">
+          {selected && plan && day ? (
             <DayPlanView
               person={selected}
               plan={plan}
-              weekday={today.weekday}
-              weekdayLabel={today.label}
+              day={day}
             />
           ) : null}
         </main>

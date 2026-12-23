@@ -11,7 +11,7 @@ import type { Person, Presence, Weekday } from "@/domain/types.ts"
 const PRESENCE_LABEL: Record<Presence, string> = {
   "in-office": "In office",
   remote: "Remote",
-  off: "Off today",
+  off: "Off",
   blocked: "No break",
 }
 
